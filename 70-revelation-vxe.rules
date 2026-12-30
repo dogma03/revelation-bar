@@ -1,0 +1,4 @@
+# Only the control interface of the 1K receiver or cable. USB IDs and interface
+# attributes belong to different parents, so use two matches.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58e|f58f", ENV{.REVELATION_VXE}="1"
+SUBSYSTEM=="hidraw", ENV{.REVELATION_VXE}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"
