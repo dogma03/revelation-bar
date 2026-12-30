@@ -1,0 +1,37 @@
+# Верхняя или нижняя панель Revelation. Проверка через revelation config check bar
+position = "top"                # top, bottom
+style = "classic"               # compact, classic, spacious
+frame = "flat"                  # flat, outline, rounded
+auto_hide = false
+hide_delay_ms = 180             # 0–3000 мс после ухода курсора
+minimal = false                 # Прячет также виджеты рабочего стола
+height = 0                      # 0 берёт высоту из стиля, иначе 24–96 пикселей
+gap = -1                        # -1 берёт интервал из стиля, иначе 0–48 пикселей
+padding = 10                    # 0–96 пикселей по краям
+media_width = 220               # Ширина названия трека, 64–800 пикселей
+background = "#000000"
+brand = "REVELATION"
+clock_format = ""               # Автоматически по языку или "ddd dd.MM HH:mm", "HH:mm:ss"
+conditional = []                # Можно скрывать по ситуации "mic", "battery", "updates"
+privacy_indicator = false
+
+# Переноси имена между списками. Удали имя из всех трёх, чтобы скрыть элемент.
+# Доступны также "cursor", "updates", "mouseBattery".
+# Выпадающие окна требуют соответствующих модулей. Например, календарь даёт panels.
+[layout]
+left = ["brand", "tags", "title"]
+center = []
+right = [
+    "media", "volume", "mic", "cpu", "mem",
+    "battery", "tray", "layout", "wifi", "bluetooth",
+    "notifications", "privacy", "timer", "clock", "wallpaper",
+    "power",
+]
+
+# Кнопки left, right, middle и прокрутка up, down. Удали строку для обычного поведения.
+# Действия off, launcher, calendar, notifications, dnd, audio, up, down, mute,
+# mic, play, previous, next, media, wifi, bluetooth, layout, system, battery,
+# capture, timer, wallpaper, random, minimal, power, control.
+[mouse]
+# clock = { left = "calendar", right = "minimal" }
+# volume = { middle = "mute", up = "up", down = "down" }

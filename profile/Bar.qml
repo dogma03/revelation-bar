@@ -61,16 +61,22 @@ PanelWindow {
             revealed = true
         } else dismiss.restart()
     }
-    Timer { id: dismiss; interval: 180; onTriggered: bar.revealed = bar.keepOpen }
+    Timer {
+        id: dismiss
+        interval: WidgetPrefs.numberOption("barHideDelay", 0, 3000, 180)
+        onTriggered: bar.revealed = bar.keepOpen
+    }
     readonly property bool expanded: !WidgetPrefs.autoHideBar || revealed
     HoverHandler {
         id: edgeHover
         parent: bar.contentItem
     }
 
+    readonly property string clockFormat: typeof WidgetPrefs.values.barClockFormat === "string"
+        ? WidgetPrefs.values.barClockFormat : ""
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: bar.clockFormat.includes("s") ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     LazyLoader {
@@ -93,6 +99,7 @@ PanelWindow {
     }
 
     function clockText(d) {
+        if (clockFormat) return d.toLocaleString(WidgetPrefs.locale, clockFormat)
         const time = Qt.formatDateTime(d, "hh:mm")
         const date = d.toLocaleDateString(WidgetPrefs.locale, WidgetPrefs.label("dd.MM", "MMM d"))
         return Theme.kanjiWeekday ? weekdayKanji(d) + " " + date + " " + time
@@ -106,7 +113,8 @@ PanelWindow {
         radius: WidgetPrefs.barFrame === "rounded" ? height / 2 : 0
         border.width: WidgetPrefs.barFrame === "flat" ? 0 : Theme.edgeWidth
         border.color: Theme.line
-        color: "#000000"
+        color: /^#[0-9a-f]{6}$/i.test(WidgetPrefs.values.barBackground || "")
+            ? WidgetPrefs.values.barBackground : "#000000"
     }
     Rectangle {
         anchors.left: parent.left
@@ -168,7 +176,8 @@ PanelWindow {
         anchors.leftMargin: Theme.pad + (WidgetPrefs.barFrame === "rounded" ? 6 : 0)
         anchors.rightMargin: Theme.pad + (WidgetPrefs.barFrame === "rounded" ? 6 : 0)
         id: modules
-        columnSpacing: WidgetPrefs.barStyle === "compact" ? 3 : WidgetPrefs.barStyle === "spacious" ? 10 : Theme.gap
+        columnSpacing: WidgetPrefs.numberOption("barGap", 0, 48,
+            WidgetPrefs.barStyle === "compact" ? 3 : WidgetPrefs.barStyle === "spacious" ? 10 : Theme.gap)
         rowSpacing: 0
         function shown(key) {
             if (key === "notifications" && !Modules.notifications) return false
@@ -219,7 +228,7 @@ PanelWindow {
             font.bold: true
             font.letterSpacing: 2
 
-            TapHandler { onTapped: Ui.toggleLauncher() }
+            TapHandler { onTapped: Modules.has("launcher") ? Ui.toggleLauncher() : Ui.openSettings("bar") }
             HoverHandler { id: brandHover; cursorShape: Qt.PointingHandCursor }
         }
 
@@ -815,10 +824,7 @@ PanelWindow {
                 case "wallpaper": Ui.toggleWallpaper(bar.screen); break
                 case "random": Modules.wallpaper?.random(); break
                 case "minimal": WidgetPrefs.save("minimalBar",!WidgetPrefs.minimalBar); break
-                case "control":
-                    const app = DesktopEntries.byId("kiroshi-control")
-                    Quickshell.execDetached(app?.command?.length ? Array.from(app.command) : ["kiroshi-control"])
-                    break
+                case "control": Ui.openSettings(); break
                 }
             }
         }
