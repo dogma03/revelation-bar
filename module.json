@@ -1,0 +1,26 @@
+{
+  "api": 1,
+  "id": "bar",
+  "title": [
+    "Бар",
+    "Bar"
+  ],
+  "summary": [
+    "Панель со временем, тегами, треем и плеером на каждом экране.",
+    "Clock, tags, system tray and media controls on each display."
+  ],
+  "requires": [
+    "services"
+  ],
+  "entry": "BarModule",
+  "binaries": [
+    "kiroshi-tray-close"
+  ],
+  "shared": [
+    "MouseBatteryLabel.qml"
+  ],
+  "copies": {},
+  "packages": [
+    "playerctl"
+  ]
+}
